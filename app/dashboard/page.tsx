@@ -2,13 +2,21 @@ import { auth } from "@/auth";
 import { Event, EventRSVP } from "@/lib/models";
 import { format } from "date-fns";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, unauthorized } from "next/navigation";
+
+// Sleep function to simulate loading time
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export default async function DashboardPage() {
+  // Simulate 10 seconds of loading time
+  // await sleep(5000);
+
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    unauthorized();
   }
 
   const userRSVPsRes = await fetch(

@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { auth } from "../auth";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "EventPlanner - Perfect Place To Plan",
+};
 
 export default async function HomePage() {
   const session = await auth();

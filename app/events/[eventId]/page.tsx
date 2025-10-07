@@ -3,8 +3,54 @@ import EventActions from "@/components/EventActions";
 import RSVPButtons from "@/components/RSVPButtons";
 import { Event, RSVPStatus } from "@/lib/models";
 import { format } from "date-fns";
+import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}): Promise<Metadata> {
+  const { eventId } = await params;
+
+  const eventResponse = await fetch(
+    `${process.env.NEXT_PUBLIC_APP_URL}/api/events/${eventId}`,
+    { next: { tags: [`event-${eventId}`] } }
+  );
+
+  if (!eventResponse.ok) {
+    return {
+      title: "Event Not Found",
+      description: "The requested event could not be found.",
+    };
+  }
+
+  const event = await eventResponse.json();
+  const eventDate = new Date(event.date);
+  const formattedDate = eventDate.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return {
+    title: `${event.title} - EventPlanner`,
+    description: `${event.description} | ${formattedDate} at ${event.location}`,
+    keywords: ["event", "meetup", event.location, event.title],
+    twitter: {
+      card: "summary_large_image",
+      title: event.title,
+      description: event.description,
+    },
+    alternates: {
+      canonical: `https://eventplanner.com/events/${eventId}`,
+    },
+  };
+}
 
 export default async function EventPage({
   params,
